@@ -11,7 +11,7 @@ import os
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from comu import adult  # noqa: E402
+from comu import adult, idioma  # noqa: E402
 
 def nou_acudit():
     """Retorna un acudit buit amb els valors per defecte"""
@@ -40,28 +40,8 @@ def es_estrelles(linia):
     linia = linia.strip()
     return len(linia) > 2 and linia.startswith('★') and linia.endswith('★')
 
-# Paraules molt freqüents que només són d'un idioma, per saber en quin està escrit un paràgraf
-PARAULES_IDIOMA = {
-    'ca': {'amb', 'per', 'perquè', 'però', 'això', 'aquest', 'aquesta', 'meva', 'meu', 'seva', 'seu', 'vaig', 'va',
-           'em', 'et', 'hi', 'ho', 'li', 'molt', 'què', 'quan', 'tot', 'també', 'dels', 'als', 'els', 'és', 'sóc',
-           'soc', 'vostè', 'cap', 'mai', 'sempre', 'ara', 'com', 'on', 'un', 'una', 'té', 'tinc', 'tens', 'alguna',
-           'algú', 'aquí', 'avui', 'doncs', 'sisplau', 'endavant', 'meus', 'teu', 'teva'},
-    'en': {'the', 'and', 'you', 'is', 'to', 'of', 'my', 'he', 'she', 'it', 'was', 'that', 'for', 'with', 'but',
-           'what', 'your', 'are', 'have', 'they', 'this', 'when', 'be', 'his', 'her', 'so', 'were', 'from'},
-    'fr': {'je', 'tu', 'il', 'elle', 'est', 'une', 'des', 'du', 'pas', 'vous', 'mon', 'ce', 'au', 'pour', 'mais',
-           'où', 'très', 'qui', 'le', 'et', 'avec', 'dans'},
-    'es': {'y', 'los', 'las', 'por', 'con', 'pero', 'para', 'yo', 'está', 'muy', 'qué', 'como', 'cuando', 'usted'},
-}
 # Línies que marquen que ve la versió en català: "Traducció:", "CAT", "*** CAT ***"
 MARCA_CATALA = re.compile(r'^\s*\**\s*(traducció|cat|català)\s*:?\s*\**\s*', re.IGNORECASE | re.MULTILINE)
-
-def idioma(paragraf):
-    """Idioma amb més paraules típiques al paràgraf, o None si no n'hi ha cap"""
-    # Separem pels apòstrofs perquè "d'un" compti com "un"
-    paraules = re.findall(r"\w+", paragraf.lower())
-    punts = {codi: sum(p in llista for p in paraules) for codi, llista in PARAULES_IDIOMA.items()}
-    millor = max(punts, key=punts.get)
-    return millor if punts[millor] > 0 else None
 
 def nomes_catala(text):
     """D'un acudit en diversos idiomes (anglès <> català) ens quedem només la versió en català"""

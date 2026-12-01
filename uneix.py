@@ -8,6 +8,9 @@ import re
 import sys
 import json
 import subprocess
+import unicodedata
+
+from comu import es_angles
 
 
 def executa_parsers(directori_principal):
@@ -41,6 +44,14 @@ def treu_cites(acudits):
     sense_cites = [acudit for acudit in acudits if not CITA.search(acudit["part1"])]
     print(f"Hem tret {len(acudits) - len(sense_cites)} cites de personatges")
     return sense_cites
+
+
+def treu_angles(acudits):
+    """Eliminem els acudits que comencen en anglès: el joc de paraules no funciona en la traducció"""
+    en_catala = [acudit for acudit in acudits
+                 if not es_angles(re.split(r"\n\s*\n", acudit["part1"].strip())[0])]
+    print(f"Hem tret {len(acudits) - len(en_catala)} acudits en anglès")
+    return en_catala
 
 
 def clau_acudit(text):
@@ -80,6 +91,7 @@ def trobar_i_unir_json(directori_principal, fitxer_sortida="acudits.json"):
                 print(f"No s'ha pogut llegir {cami_complet}: {e}")
 
     dades_unificades = treu_cites(dades_unificades)
+    dades_unificades = treu_angles(dades_unificades)
     dades_unificades = deduplica(dades_unificades)
 
     with open(fitxer_sortida, "w", encoding="utf-8") as f_out:
@@ -89,13 +101,27 @@ def trobar_i_unir_json(directori_principal, fitxer_sortida="acudits.json"):
     return dades_unificades
 
 
+def es_emoji(caracter):
+    """Emojis i els seus modificadors (U+FE0F, unió ZWJ, tons de pell), però no símbols com ° o ©"""
+    return ((unicodedata.category(caracter) == "So" and caracter not in "°©®")
+            or caracter in "\ufe0f\u200d" or 0x1F3FB <= ord(caracter) <= 0x1F3FF)
+
+
+def treu_emojis(text):
+    """Text sense emojis, perquè l'assistent de veu no els llegeixi"""
+    sense = "".join(caracter for caracter in text if not es_emoji(caracter))
+    # Si l'emoji anava davant d'un signe de puntuació, no hi deixem l'espai ("Ostres 🤦, el tabac")
+    return re.sub(r"[ \t]+([,.;:!?])", r"\1", sense)
+
+
 def genera_txt(acudits, fitxer_sortida="acudits.txt"):
     """Fitxer de text amb els acudits que no són per adults, un per línia
 
     Una línia per acudit perquè es pugui triar un a l'atzar amb shuf -n 1 (ho fem servir des de Home Assistant)
     """
-    # Unim les línies de cada acudit amb un espai i traiem els espais repetits
-    aptes = [" ".join(acudit["part1"].split()) for acudit in acudits if not acudit["mature"]]
+    # Traiem els emojis, unim les línies de cada acudit amb un espai i traiem els espais repetits
+    aptes = [" ".join(treu_emojis(acudit["part1"]).split()) for acudit in acudits if not acudit["mature"]]
+    aptes = [acudit for acudit in aptes if acudit]
     with open(fitxer_sortida, "w", encoding="utf-8") as f_out:
         f_out.write("\n".join(aptes) + "\n")
     print(f"Fitxer de text creat: {fitxer_sortida} ({len(aptes)} acudits)")

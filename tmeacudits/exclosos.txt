@@ -24,11 +24,21 @@
 2564  # Sàvies sàvies sàvies...
 
 # Relats, no acudits
+1737  # Usos inquietants del mot 'etcètera'
+1739  # Usos inquietants del mot 'etcètera' II
+1741  # Usos inquietants del mot etcètera III
 2668  # Microrelat Intel·ligència Artificial (Chat GPT)
+
+# Acudits descartats a mà
+1651  # Senderisme demà? ... S'equivocaven.
+1553  # MoMA and Dada (joc de paraules en anglès, amb la nota explicativa)
+1484  # M. Rajoy a Bárcenas: Sobre?
+2739  # Una Fanta... Al Final Fanta-sí
 
 # Notícies i campanyes
 858   # Aniversari de la mort d'Eugenio (vídeo)
 1280  # Vídeo del millor gol
+1648  # Suport a la vaga de mestres pel català a l'escola
 2210  # Felicitació de l'1 d'octubre
 3204  # protestarnoesterrorisme.cat
 3244  # Notícia del blocatge de Telegram
